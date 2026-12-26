@@ -15,7 +15,7 @@ let res=window.DATA?await fetch('data:application/octet-stream;base64,'+window.D
 let buf=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 let [nv,...counts]=new Uint32Array(buf,0,5),off=20+nv*10
 function buffer(target,data){g.bindBuffer(target,g.createBuffer());g.bufferData(target,data,g.STATIC_DRAW)}
-buffer(g.ARRAY_BUFFER,new Uint8Array(buf,20,nv*10));buffer(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(buf,off))
+buffer(g.ARRAY_BUFFER,new Uint8Array(buf,20,nv*10));buffer(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(buf.slice(off)))
 g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.SHORT,false,10,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,4,g.UNSIGNED_BYTE,false,10,6)
 let p=g.createProgram()
 function shader(type,code){let s=g.createShader(type);g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+code);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}
